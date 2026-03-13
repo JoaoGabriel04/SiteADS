@@ -16,6 +16,35 @@ const headerOptions = [
   { text: "Disciplinas", href: "#disciplinas" },
 ]
 
+const alunos = [
+  "Nícolas Lima De Araújo",
+  "Keliane Bandeira Barbosa",
+  "Ihorrana Morais Cardoso",
+  "Daniel Oliveira Carvalho",
+  "Júlia Êmily Araújo Carvalho",
+  "Thiago Silva Costa",
+  "Ruan Carlos Carvalho Gama",
+  "José Fabrício Bento Alvarenga Guajajara",
+  "Cristiano Caragiu Viana Guajajara Júnior",
+  "Evandro Lucas Cunha Lima",
+  "Felipe Da Costa Mota",
+  "Paulo Alves Dos Reis Neto",
+  "Luis Davi Santos Paz",
+  "Carlos Eduardo Santos Reis",
+  "Renan Cardoso Da Rocha",
+  "Vitor Sâmile Silva Santos",
+  "Lucas Almeida Da Silva",
+  "Maria De Jesus Lima Silva",
+  "Paulo André Ferreira Da Silva",
+  "Ricardo Alves Silva",
+  "Kauã De Oliveira Sosa",
+  "Luan Lucas Oliveira Sousa",
+  "Luis Felype Monteiro Da Silva Sousa",
+  "Thaisa Venancio De Sousa",
+  "Denilson Silva De Vasconcelos",
+  "João Gabriel Castro Silva"
+]
+
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, ScrollSmoother)
 
 export default function Home() {
@@ -29,6 +58,10 @@ export default function Home() {
   const panelRef = useRef<HTMLUListElement | null>(null)
   const headerRef = useRef<HTMLElement | null>(null)
   const topButtonRef = useRef<HTMLAnchorElement | null>(null)
+
+  const alunosOrdenados = alunos.sort((a, b) =>
+    a.localeCompare(b, "pt-BR")
+  )
 
   useLayoutEffect(() => {
 
@@ -198,15 +231,32 @@ export default function Home() {
 
         </section>
 
-        <section style={{ height: vh }} id="descricao" className="relative w-full bg-zinc-700">
+        <section id="descricao" className="relative w-full bg-zinc-700 pt-30 pb-8 px-4 lg:px-10">
 
-          <h1 className="text-4xl lg:text-6xl">Descrição da Turma</h1>
+          <h1 className="text-2xl lg:text-3xl font-bold text-zinc-100">Descrição da Turma</h1>
+
+          <p className="mt-8 text-zinc-100/80 text-justify">A turma ingressante do segundo semestre de 2025 do Instituto Federal do Maranhão — Instituto Federal do Maranhão, campus IFMA Campus Grajaú — representa um marco histórico para a instituição e para a região. Formada no período em que o campus iniciava sua oferta de cursos de graduação, esta turma tornou-se a primeira geração de estudantes do curso, participando diretamente do início de uma nova etapa na trajetória acadêmica do campus.</p>
+
+          <p className="mt-6 text-zinc-100/80 text-justify">Mais do que alunos, os integrantes dessa turma assumiram o papel de pioneiros, contribuindo para a construção da identidade do curso e abrindo caminhos para as futuras gerações de estudantes que ingressarão na instituição. Ao iniciarem sua jornada acadêmica em um momento de expansão e consolidação do ensino superior no campus, esses estudantes passaram a fazer parte de um capítulo fundamental da história do IFMA em Grajaú.</p>
+
+          <p className="mt-6 text-zinc-100/80 text-justify">A Turma é composta pelos seguintes alunos: </p>
+          <ul className="mt-2 ml-4 text-zinc-100/80 text-justify list-disc">
+            {alunosOrdenados.map((aluno, index) => {
+              return (
+                <li key={index}>{aluno}</li>
+              )
+            })}
+          </ul>
+
+          <p className="mt-6 text-zinc-100/80 text-justify">Cada estudante traz consigo histórias, origens e sonhos diferentes, mas todos compartilham o mesmo propósito: construir conhecimento, transformar suas trajetórias e contribuir para o desenvolvimento da sociedade por meio da educação pública, gratuita e de qualidade.</p>
+
+          <p className="mt-6 text-zinc-100/80 text-justify">Assim, essa turma não representa apenas o início de um curso, mas também o nascimento de uma tradição acadêmica, marcada pelo compromisso com o aprendizado, a colaboração e a construção coletiva do futuro.</p>
 
           <div className="absolute top-0 left-0 w-full h-20 lg:h-30 bg-linear-to-t from-zinc-700/0 to-zinc-950 z-20" />
         </section>
 
         <section style={{ height: vh }} id="perfil" className="relative w-full">
-
+          <div className="absolute top-0 left-0 w-full h-20 lg:h-30 bg-linear-to-t from-zinc-700/0 to-zinc-700 z-20" />
         </section>
 
       </div>
