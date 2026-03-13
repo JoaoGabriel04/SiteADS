@@ -1,9 +1,13 @@
 'use client'
 
-import { Menu } from "lucide-react";
+import gsap from "gsap";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowBigUp, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const headerOptions = [
   { text: "Início", href: "#inicio" },
@@ -12,10 +16,101 @@ const headerOptions = [
   { text: "Disciplinas", href: "#disciplinas" },
 ]
 
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, ScrollSmoother)
+
 export default function Home() {
 
   const [vh, setVh] = useState("100vh");
   const [showMenu, setShowMenu] = useState(false);
+
+  /* Referências de Elementos para GSAP */
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLUListElement | null>(null)
+  const headerRef = useRef<HTMLElement | null>(null)
+  const topButtonRef = useRef<HTMLAnchorElement | null>(null)
+
+  useLayoutEffect(() => {
+
+    const ctx = gsap.context(() => {
+
+      ScrollSmoother.create({
+        smooth: 2,
+        effects: true,
+        normalizeScroll: true
+      });
+
+      if (panelRef.current) {
+        gsap.set(panelRef.current, { xPercent: 100 })
+      }
+
+      if (!headerRef.current || !topButtonRef.current) return
+
+      gsap.set(topButtonRef.current, {
+        opacity: 0,
+        y: 50,
+        pointerEvents: "none"
+      })
+
+      ScrollTrigger.create({
+        trigger: headerRef.current,
+        start: "bottom top",
+
+        onEnter: () => {
+          gsap.to(topButtonRef.current, {
+            opacity: 1,
+            y: 0,
+            pointerEvents: "auto",
+            duration: 0.4,
+            ease: "power3.out"
+          })
+        },
+
+        onLeaveBack: () => {
+          gsap.to(topButtonRef.current, {
+            opacity: 0,
+            y: 50,
+            pointerEvents: "none",
+            duration: 0.3
+          })
+        }
+      })
+
+    }, containerRef)
+
+    return () => ctx.revert()
+
+  }, [])
+
+  const openMenu = () => {
+    if (panelRef.current) {
+      gsap.to(panelRef.current, {
+        xPercent: 0,
+        duration: 0.5,
+        ease: "power3.out",
+      })
+    }
+  }
+
+  const closeMenu = () => {
+    if (panelRef.current) {
+      gsap.to(panelRef.current, {
+        xPercent: 100,
+        duration: 0.5,
+        ease: "power3.inOut",
+      })
+    }
+  }
+
+  useEffect(() => {
+    if (showMenu) {
+      openMenu()
+      document.body.style.overflow = "hidden"
+    } else {
+      document.body.style.overflow = "auto"
+      closeMenu()
+    }
+  }, [showMenu])
 
   useEffect(() => {
     const updateVh = () => setVh(`${window.innerHeight}px`);
@@ -26,35 +121,112 @@ export default function Home() {
   }, [])
 
   function handleMenu() {
-    setShowMenu(!showMenu);
+    console.log(showMenu)
+    setShowMenu(prev => !prev)
   }
 
   return (
-    <main style={{ height: vh }} className="w-full bg-zinc-900">
-      <header className="absolute w-full h-20 lg:h-30 top-0 left-0 flex justify-between items-center px-6 lg:px-10">
-        <div className="w-10 lg:w-20">
-          <Image src={'/images/logo-ads-black.png'} alt="logo-ads-ifma" width={100} height={100} className="w-full invert" />
-        </div>
-        <nav className="w-full h-full hidden lg:flex">
-          <ul className="w-full h-full flex justify-end items-center gap-4 lg:gap-10">
-            {headerOptions.map((option, index) => (
-              <li key={index}><Link href={option.href} className="text-zinc-100 text-sm cursor-pointer">{option.text}</Link></li>
-            ))}
-          </ul>
-        </nav>
-        <button onClick={handleMenu} className="flex w-full justify-end lg:hidden"><Menu size={20} className="text-zinc-100 font-bold" /></button>
-        <nav style={{ height: vh }} className={`${showMenu ? "block" : "hidden"} lg:hidden w-1/3 absolute top-0 right-0 bg-zinc-800`}>
-          <ul className="w-full h-full flex flex-col items-end gap-10 py-4 px-2">
-            {headerOptions.map((option, index) => (
-              <li key={index}><Link href={option.href} className="text-zinc-100 text-sm cursor-pointer">{option.text}</Link></li>
-            ))}
-          </ul>
-        </nav>
-        <div style={{height: vh}} onClick={handleMenu} className={`w-full absolute top-0 left-0 ${showMenu ? "block" : "hidden"} bg-zinc-900/20 z-10`}></div>
-      </header>
+    <main ref={containerRef} id="smooth-wrapper">
+      <div id="smooth-content" className="w-full bg-zinc-950 font-inter">
+        <header ref={headerRef} id="header" className="absolute w-full h-20 lg:h-30 top-0 left-0 flex justify-between items-center px-6 lg:px-10">
+          <div className="w-10 lg:w-20">
+            <Image src={'/images/logo-ads-white.png'} alt="logo-ads-ifma" width={100} height={100} className="w-full" />
+          </div>
+          <nav className="w-full h-full hidden lg:flex">
+            <ul className="w-full h-full flex justify-end items-center gap-4 lg:gap-12">
+              {headerOptions.map((option, index) => (
+                <li key={index} className="text-zinc-100 hover:scale-110 transition-all cursor-pointer"><Link href={option.href} onClick={(e) => {
+                  e.preventDefault()
 
-      <section style={{ height: vh }} id="inicio" className="w-full"></section>
-      <section style={{ height: vh }} id="inicio" className="w-full bg-zinc-700"></section>
+                  gsap.to(window, {
+                    scrollTo: { y: option.href },
+                    duration: 0.5,
+                    ease: "power3.out"
+                  })
+                }}>{option.text}</Link></li>
+              ))}
+            </ul>
+          </nav>
+          <button onClick={handleMenu} className="flex w-full justify-end lg:hidden"><Menu size={20} className="text-zinc-100 font-bold" /></button>
+
+          {/* Menu Mobile */}
+          <nav
+            ref={menuRef}
+            className={`lg:hidden fixed inset-0 z-50 flex justify-end ${showMenu ? "pointer-events-auto" : "pointer-events-none"}`}
+          >
+
+            {/* Overlay */}
+            <div
+              onClick={handleMenu}
+              className={`fixed inset-0 bg-zinc-900/20 backdrop-blur-[3px] transition-opacity duration-300 ${showMenu ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+            />
+
+            {/* Painel */}
+            <ul
+              ref={panelRef}
+              className="w-64 h-full flex flex-col items-end gap-10 py-4 pr-4 bg-zinc-800 relative z-10"
+            >
+              {headerOptions.map((option, index) => (
+                <li key={index}>
+                  <Link
+                    href={option.href}
+                    onClick={() => setShowMenu(false)}
+                    className="text-zinc-100 text-sm"
+                  >
+                    {option.text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+          </nav>
+        </header>
+
+        <section style={{ height: vh }} id="inicio" className="w-full flex flex-col lg:flex-row justify-center lg:justify-between items-center px-4 gap-10 lg:gap-1 lg:px-20">
+
+          <div className="w-full lg:w-200 flex flex-col gap-4">
+            <h1 className="text-3xl lg:text-6xl/20 text-zinc-100 text-center lg:text-left font-bold">Conheça a turma de ADS do IFMA Grajaú!</h1>
+            <p className="text-sm lg:text-[18px] font-light text-zinc-100/80 text-center lg:text-left">Conheça um pouco mais sobre a primeira turma do curso de Análise e Desenvolvimento de Sistemas do IFMA Grajaú.</p>
+          </div>
+
+          <div className="w-3/5 lg:w-1/5">
+            <Image src={'/images/turma-ads.jpeg'} alt="foto-alunos-ifma-ads" width={200} height={200} className="w-full rounded-xl shadow-lg shadow-zinc-50/40 ring-3 ring-zinc-100" />
+          </div>
+
+
+
+        </section>
+
+        <section style={{ height: vh }} id="descricao" className="relative w-full bg-zinc-700">
+
+          <h1 className="text-4xl lg:text-6xl">Descrição da Turma</h1>
+
+          <div className="absolute top-0 left-0 w-full h-20 lg:h-30 bg-linear-to-t from-zinc-700/0 to-zinc-950 z-20" />
+        </section>
+
+        <section style={{ height: vh }} id="perfil" className="relative w-full">
+
+        </section>
+
+      </div>
+      {/* Botão de auxílio */}
+      <Link
+        ref={topButtonRef}
+        href="#header"
+        onClick={(e) => {
+          e.preventDefault()
+
+          gsap.to(window, {
+            scrollTo: "#header",
+            duration: 1,
+            ease: "power3.out"
+          })
+        }}
+        className="w-12 h-12 bg-zinc-100 rounded-full fixed bottom-6 right-6 flex justify-center items-center z-50 shadow-sm shadow-zinc-900/60"
+      >
+        <ArrowBigUp className="w-6 h-6" />
+      </Link>
     </main>
   );
 }
